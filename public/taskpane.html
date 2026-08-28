@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kimi in PowerPoint</title>
+  <link rel="stylesheet" href="taskpane.css" />
+  <!-- Office.js SDK -->
+  <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="brand-logo" title="Kimi AI 演示文稿助手">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z" />
+        </svg>
+      </div>
+      <div class="brand-info">
+        <div class="brand-title">Kimi in PowerPoint</div>
+        <div class="brand-sub" id="connectionStatus">⚡ 正在连接 Office 环境...</div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <div class="slide-indicator-pill" id="slideIndicator" title="当前幻灯片页码">
+        📑 第 1 页
+      </div>
+      <div class="model-badge" id="currentModelBadge" title="当前生效模型">
+        kimi-k2
+      </div>
+      <button class="icon-btn" id="openSettingsBtn" title="设置与 API 配置">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Tabs Navigation -->
+  <nav class="tabs-nav">
+    <button class="tab-btn active" data-tab="chat">💬 对话共创</button>
+    <button class="tab-btn" data-tab="generate">✨ 全套生成</button>
+    <button class="tab-btn" data-tab="polish">🎨 单页重塑</button>
+    <button class="tab-btn" data-tab="components">🧩 智能组件</button>
+  </nav>
+
+  <!-- Tab Content Panes -->
+  <main class="tab-content-container">
+
+    <!-- TAB 1: 对话共创 (Chat) -->
+    <section class="tab-pane active" id="pane-chat">
+      <div class="chat-container">
+        <!-- Context Selection Bar -->
+        <div class="chat-context-bar">
+          <label class="context-checkbox-label" title="将当前正在编辑的幻灯片内容自动附带到 AI 对话中">
+            <input type="checkbox" id="cbIncludeCurrentSlide" checked />
+            <span>引用当前页</span>
+          </label>
+          <label class="context-checkbox-label" title="将选中文本框或文字作为重点上下文">
+            <input type="checkbox" id="cbIncludeSelection" checked />
+            <span>引用选中内容</span>
+          </label>
+          <label class="context-checkbox-label" title="读取整套 PPT 所有幻灯片大纲">
+            <input type="checkbox" id="cbIncludeOutline" />
+            <span>引用全部大纲</span>
+          </label>
+        </div>
+
+        <!-- Quick Prompt Chips -->
+        <div class="prompt-chips-row">
+          <button class="chip-btn" data-prompt="请帮我针对当前主题规划一套 5 页核心大纲与每页结构">📋 生成5页大纲</button>
+          <button class="chip-btn" data-prompt="把当前幻灯片内容提炼为 3 个并列卡片，要求重点突出、文案精炼">🗂 重塑为3栏卡片</button>
+          <button class="chip-btn" data-prompt="请为当前幻灯片撰写一段口语化、自信专业的演讲逐字稿（Speaker Notes）">🎙 写演讲逐字稿</button>
+          <button class="chip-btn" data-prompt="提炼当前页的 3 大核心亮点与结论，并用金句大字报呈现">🌟 提炼3大亮点</button>
+          <button class="chip-btn" data-prompt="将当前幻灯片内容翻译为地道专业的英文演示文稿格式">🌐 英文地道翻译</button>
+        </div>
+
+        <!-- Message History -->
+        <div class="messages-list" id="chatMessagesList">
+          <div class="message-item assistant">
+            <div class="message-bubble">
+              <p>👋 你好！我是 <strong>Kimi in PowerPoint</strong> 演示文稿助手。</p>
+              <p style="margin-top:4px;">你可以告诉我你想做的 PPT 主题，或者让我针对当前幻灯片进行<strong>结构重塑、卡片排版、演讲稿编写或一键全套生成</strong>！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="chat-input-wrapper">
+          <textarea class="chat-textarea" id="chatInput" placeholder="向 Kimi 提问、输入 PPT 需求或修改意见... (Enter 发送, Shift+Enter 换行)"></textarea>
+          <div class="chat-bottom-bar">
+            <div class="chat-toolbar-left">
+              <button class="icon-btn" id="clearChatBtn" title="清空对话上下文">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+              <span id="charCountHint" style="font-size:10px; color:var(--text-muted);"></span>
+            </div>
+            <div>
+              <button class="stop-btn" id="stopStreamBtn" style="display:none;">⏹ 停止</button>
+              <button class="send-btn" id="sendMessageBtn">
+                <span>发送</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 全套生成 (Generate Deck) -->
+    <section class="tab-pane" id="pane-generate">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">🚀 AI 一键全套 PPT 企划生成</div>
+        </div>
+        <div class="section-desc">输入你的汇报主题或内容要点，Kimi 将自动规划大纲、生成精炼排版内容并批量创建幻灯片。</div>
+
+        <div class="form-group">
+          <label class="form-label">演示文稿主题 / 核心诉求</label>
+          <textarea class="form-control" id="genTopicInput" rows="3" placeholder="例如：2026年Q3企业AI智能体战略规划与业务落地汇报，重点包括业务成效、技术架构升级与Q4行动计划"></textarea>
+        </div>
+
+        <div class="prompt-chips-row" style="margin-bottom:2px;">
+          <button class="chip-btn quick-topic-btn" data-topic="2026年季度工作业绩总结与下季度规划汇报">💼 季度工作总结</button>
+          <button class="chip-btn quick-topic-btn" data-topic="AI 驱动的下一代企业级 SaaS 产品发布与商业计划">🚀 新产品发布会</button>
+          <button class="chip-btn quick-topic-btn" data-topic="初创企业天使轮商业融资路演 Pitch Deck">💡 商业融资路演</button>
+          <button class="chip-btn quick-topic-btn" data-topic="企业微服务架构与云原生高可用演进技术分享">🛠 技术架构演进</button>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">幻灯片页数</label>
+            <select class="form-control" id="genSlideCount">
+              <option value="3">3 页 (极速精华)</option>
+              <option value="5" selected>5 页 (标准结构)</option>
+              <option value="8">8 页 (深度方案)</option>
+              <option value="10">10 页 (完整路演)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">设计与文案风格</label>
+            <select class="form-control" id="genStyle">
+              <option value="商务稳健" selected>商务稳健 (严谨专业)</option>
+              <option value="现代科技">现代科技 (极简高维)</option>
+              <option value="高端轻奢">高端轻奢 (黑金质感)</option>
+              <option value="清新活力">清新活力 (年轻明亮)</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="primary-action-btn" id="startGenerateDeckBtn">
+          <span>✨ 生成 PPT 大纲与内容方案</span>
+        </button>
+      </div>
+
+      <!-- Generated Outline Preview Container -->
+      <div id="generatedOutlineSection" style="display:none;" class="section-card">
+        <div class="section-header">
+          <div class="section-title">📑 大纲方案预览</div>
+          <button class="primary-action-btn" id="batchCreateSlidesBtn" style="padding:6px 12px; font-size:12px;">
+            <span>🚀 一键创建整套 PPT</span>
+          </button>
+        </div>
+        <div class="outline-deck-container" id="outlineCardsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 单页重塑 (Slide Polish) -->
+    <section class="tab-pane" id="pane-polish">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">🎯 当前幻灯片重塑工坊</div>
+          <button class="secondary-action-btn" id="readCurrentSlideBtn">🔄 刷新读取当前页</button>
+        </div>
+        <div class="section-desc">读取当前页面文字，通过 AI 将平铺直叙的大段文字重塑为结构化、高质感排版。</div>
+
+        <!-- Slide Preview Card -->
+        <div class="form-group">
+          <label class="form-label">当前页面提取内容</label>
+          <div id="currentSlidePreviewBox" style="background:var(--bg-tertiary); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:8px 10px; font-size:12px; max-height:100px; overflow-y:auto; color:var(--text-secondary);">
+            点击上方「刷新读取当前页」加载幻灯片内容...
+          </div>
+        </div>
+
+        <!-- Polish Action Tiles Grid -->
+        <div class="form-group">
+          <label class="form-label">选择重塑与排版模式</label>
+          <div class="actions-grid">
+            <button class="action-tile-btn" data-action="cards_3">
+              <div class="tile-icon">🗂</div>
+              <div class="tile-title">3 栏核心卡片</div>
+              <div class="tile-desc">提炼为 3 个并列论点卡片</div>
+            </button>
+            <button class="action-tile-btn" data-action="timeline_4">
+              <div class="tile-icon">⏱</div>
+              <div class="tile-title">4 步流程时间线</div>
+              <div class="tile-desc">转换为阶段演进/实施步骤</div>
+            </button>
+            <button class="action-tile-btn" data-action="comparison">
+              <div class="tile-icon">⚖️</div>
+              <div class="tile-title">左右双栏对比</div>
+              <div class="tile-desc">方案优势对比 / Before-After</div>
+            </button>
+            <button class="action-tile-btn" data-action="big_stat">
+              <div class="tile-icon">🌟</div>
+              <div class="tile-title">大字报 / 核心数据</div>
+              <div class="tile-desc">突出金句与核心突破数字</div>
+            </button>
+            <button class="action-tile-btn" data-action="speaker_notes">
+              <div class="tile-icon">🎙</div>
+              <div class="tile-title">撰写演讲逐字稿</div>
+              <div class="tile-desc">为本页量身定制专业发言备注</div>
+            </button>
+            <button class="action-tile-btn" data-action="smart_table">
+              <div class="tile-icon">📊</div>
+              <div class="tile-title">提炼结构化表格</div>
+              <div class="tile-desc">整理为多维矩阵数据表格</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transformation Result -->
+      <div id="polishResultCard" class="section-card" style="display:none;">
+        <div class="section-header">
+          <div class="section-title">✨ 重塑方案对比与应用</div>
+        </div>
+        <div class="diff-viewer" id="polishDiffContainer"></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="primary-action-btn" id="applyPolishToCurrentBtn" style="flex:1;">
+            <span>⚡ 替换应用到当前页</span>
+          </button>
+          <button class="secondary-action-btn" id="applyPolishNewSlideBtn" style="flex:1;">
+            <span>➕ 插入为新幻灯片</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 智能组件 (Components) -->
+    <section class="tab-pane" id="pane-components">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">🧩 智能版式与组件库</div>
+        </div>
+        <div class="section-desc">一键在当前幻灯片中插入预先调优好的高质感形状、卡片与版式组件。</div>
+
+        <div class="components-grid">
+          <div class="component-card">
+            <div class="component-info">
+              <div class="component-name">🗂 3 栏并列特征卡片 (3-Column Cards)</div>
+              <div class="component-desc">自适应左右间距的 3 个圆角卡片背景容器</div>
+            </div>
+            <button class="secondary-action-btn insert-comp-btn" data-comp="cards_3">插入</button>
+          </div>
+
+          <div class="component-card">
+            <div class="component-info">
+              <div class="component-name">⏱ 4 步演进流程条 (4-Step Timeline)</div>
+              <div class="component-desc">含步骤序号徽标、标题与说明的横向流程排版</div>
+            </div>
+            <button class="secondary-action-btn insert-comp-btn" data-comp="timeline_4">插入</button>
+          </div>
+
+          <div class="component-card">
+            <div class="component-info">
+              <div class="component-name">⚖️ 左右双栏对比框 (Dual Comparison)</div>
+              <div class="component-desc">对比分析容器 (如传统模式 vs AI 模式)</div>
+            </div>
+            <button class="secondary-action-btn insert-comp-btn" data-comp="comparison">插入</button>
+          </div>
+
+          <div class="component-card">
+            <div class="component-info">
+              <div class="component-name">🌟 核心金句 / 大字报卡 (Hero Quote Card)</div>
+              <div class="component-desc">大号高亮数字、核心结论标语与引用框</div>
+            </div>
+            <button class="secondary-action-btn insert-comp-btn" data-comp="big_stat">插入</button>
+          </div>
+
+          <div class="component-card">
+            <div class="component-info">
+              <div class="component-name">📋 行动项待办矩阵表格 (Action Items Table)</div>
+              <div class="component-desc">自动创建 4x4 格式化任务分工与节点表格</div>
+            </div>
+            <button class="secondary-action-btn insert-comp-btn" data-comp="action_table">插入</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Kimi API 设置与配置</div>
+        <button class="icon-btn" id="closeSettingsBtn">&times;</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Kimi / Moonshot API Key</label>
+        <input type="password" class="form-control" id="settingApiKey" placeholder="sk-... (自动安全保存在本地浏览器)" />
+        <span style="font-size:10px; color:var(--text-muted);">支持 Moonshot 开放平台与 Kimi Coding 专线 Key</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">API Base URL (端点)</label>
+        <input type="text" class="form-control" id="settingBaseUrl" value="https://api.moonshot.cn/v1" />
+        <div style="display:flex; gap:6px; margin-top:4px;">
+          <button class="chip-btn" id="btnUseMoonshotEndpoint">Moonshot 默认</button>
+          <button class="chip-btn" id="btnUseKimiCodingEndpoint">Kimi Coding 专线</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label class="form-label">模型名称 (Model)</label>
+          <button class="chip-btn" id="btnRefreshModels" style="padding:2px 6px; font-size:10px;">🔄 刷新在线模型</button>
+        </div>
+        <select class="form-control" id="settingModel">
+          <option value="kimi-k2-0905-preview">kimi-k2-0905-preview (推荐)</option>
+          <option value="kimi-for-coding">kimi-for-coding (Coding 专线)</option>
+          <option value="moonshot-v1-8k">moonshot-v1-8k</option>
+          <option value="moonshot-v1-32k">moonshot-v1-32k</option>
+          <option value="moonshot-v1-128k">moonshot-v1-128k</option>
+          <option value="kimi-latest">kimi-latest</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between;">
+          <label class="form-label">创造力 (Temperature): <span id="tempDisplay">0.3</span></label>
+        </div>
+        <input type="range" id="settingTemperature" min="0.0" max="1.0" step="0.1" value="0.3" />
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="secondary-action-btn" id="testConnectionBtn" style="flex:1;">🔍 测试连接</button>
+        <button class="primary-action-btn" id="saveSettingsBtn" style="flex:1;">💾 保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Application Scripts -->
+  <script src="diff.js"></script>
+  <script src="markdown.js"></script>
+  <script src="taskpane.js"></script>
+</body>
+</html>
